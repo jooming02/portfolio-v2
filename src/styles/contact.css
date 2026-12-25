@@ -1,0 +1,145 @@
+/* The links are light: a wide one for the resume, and three small suns that rise with the real one. */
+.contact {
+  top: 14vh;
+  left: max(6vw, 18px);
+  width: min(48vw, 660px);
+  color: var(--color-plum);
+
+  h2 {
+    font-size: clamp(44px, min(7vw, 13vh), 112px);
+    letter-spacing: -0.045em;
+  }
+
+  > p {
+    max-width: 31rem;
+    margin: 16px 0 20px;
+    font-size: 18px;
+    font-weight: 500;
+    text-wrap: pretty;
+  }
+
+  a {
+    font-weight: 700;
+
+    &:hover {
+      text-decoration: underline;
+      text-decoration-thickness: 2px;
+      text-underline-offset: 5px;
+    }
+
+    &:focus-visible {
+      outline-color: var(--color-plum);
+    }
+  }
+
+  @variant phone {
+    top: 10.5vh;
+    right: 18px;
+    width: auto;
+
+    > p {
+      margin: 10px 0 14px;
+      font-size: 16px;
+      line-height: 1.45;
+    }
+  }
+}
+
+.resume {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 0 24px 0 20px;
+  border-radius: 99px;
+  background: linear-gradient(#fffdf4, #ffe3a8);
+  box-shadow:
+    0 0 0 1px #fffaf0,
+    0 0 34px 4px #ffe4a8b3;
+  transition:
+    box-shadow 0.25s ease-out,
+    transform 0.25s ease-out;
+
+  &:hover {
+    transform: translateY(-3px);
+  }
+
+  &:focus-visible {
+    border-radius: 99px;
+  }
+
+  @variant phone {
+    min-height: 48px;
+  }
+}
+
+.suns {
+  display: flex;
+  gap: clamp(20px, 2.6vw, 40px);
+  margin-top: 24px;
+
+  /* With enough height, the suns sit exactly on the horizon. */
+  @media (width > 760px) and (height >= 700px) {
+    position: absolute;
+    top: calc(60vh - 14vh - 32px);
+    top: calc(60svh - 14vh - 32px);
+    left: 0;
+    margin: 0;
+  }
+
+  @variant phone {
+    gap: clamp(12px, 6vw, 30px);
+    margin-top: 16px;
+  }
+}
+
+.sun {
+  font-size: 16px;
+  line-height: 1.3;
+
+  @variant phone {
+    font-size: 15px;
+  }
+}
+
+.sun-disc {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  margin-bottom: 12px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fffefa 45%, #fff0cb 72%, #ffd896);
+  box-shadow:
+    0 0 0 1px #fffaf0,
+    0 0 38px 8px #ffe4a8b3;
+  transition:
+    box-shadow 0.25s ease-out,
+    transform 0.35s cubic-bezier(0.2, 1.3, 0.4, 1);
+
+  .sun:hover & {
+    transform: translateY(-10px);
+  }
+
+  @variant phone {
+    width: 52px;
+    height: 52px;
+    margin-bottom: 7px;
+
+    svg {
+      scale: 0.86;
+    }
+  }
+}
+
+.resume:hover,
+.sun:hover .sun-disc {
+  box-shadow:
+    0 0 0 1px #fffaf0,
+    0 0 54px 18px #ffedbfd9;
+}
+
+.resume:active,
+.sun:active .sun-disc {
+  transform: scale(0.95);
+}

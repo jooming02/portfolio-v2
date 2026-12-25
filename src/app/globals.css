@@ -1,0 +1,23 @@
+@import "tailwindcss";
+@import "../styles/base.css" layer(base);
+@import "../styles/film.css" layer(components);
+@import "../styles/opening.css" layer(components);
+@import "../styles/career.css" layer(components);
+@import "../styles/skills.css" layer(components);
+@import "../styles/contact.css" layer(components);
+@import "../styles/menu.css" layer(components);
+@import "../styles/no-script.css" layer(components);
+
+@theme {
+  --font-sans: var(--font-dm-sans), system-ui, sans-serif;
+  --color-cream: #fff3e0;
+  --color-plum: #2c1836;
+  --color-night: #0a0c2a;
+  --color-dusk: #1a1230;
+  /* The dune at the bottom of the film and the footer share this colour. */
+  --color-ground: #2a1a2c;
+}
+
+/* The film switches to its phone layout here. PHONE_BREAKPOINT in src/film/types.ts must match. */
+@custom-variant phone (@media (width <= 760px));
+@custom-variant wide (@media (width > 760px));

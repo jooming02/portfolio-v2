@@ -1,0 +1,155 @@
+/* The name, its reflection, and everything around him in the first scene. */
+.title {
+  inset: 0 0 40%;
+  overflow: hidden;
+  font-size: var(--title-size, 10.4vw);
+
+  span {
+    position: absolute;
+    color: #fff6e6;
+    letter-spacing: -0.05em;
+    line-height: 0.8;
+    text-shadow: 0 0 0.3em #7a2a1a59;
+    white-space: nowrap;
+    will-change: transform;
+
+    @variant phone {
+      text-shadow:
+        0 2px 22px #8a2f1acc,
+        0 0 60px #a83c1a99;
+    }
+  }
+}
+
+/* Hidden until the engine puts the letters in place, so they never flash in the corner. */
+.film:not([data-ready]) .title span,
+.film:not([data-ready]) .title-reflections span {
+  visibility: hidden;
+}
+
+.title-reflections {
+  inset: 60% 0 0;
+  overflow: hidden;
+  color: #ffe2bd;
+  font: 600 var(--title-size, 10.4vw) / 0.8 var(--font-sans);
+  letter-spacing: -0.05em;
+  filter: blur(2px);
+  mask: linear-gradient(#000a, #0000 55%);
+
+  span {
+    position: absolute;
+    white-space: nowrap;
+    will-change: transform;
+  }
+}
+
+.far,
+.grass,
+.rays {
+  left: 0;
+  width: 100%;
+  pointer-events: none;
+}
+
+/* These heights match the canvases in film.ts and grass.ts. */
+.far {
+  top: 0;
+  height: 72%;
+}
+
+.grass {
+  bottom: 0;
+  height: 42%;
+}
+
+.rays {
+  top: 0;
+  height: 100%;
+  mix-blend-mode: screen;
+}
+
+.palm {
+  top: 0;
+  left: 0;
+  transform-origin: 2.5% 12%;
+  filter: blur(2.5px); /* close to the camera, so out of focus */
+  pointer-events: none;
+  will-change: transform;
+}
+
+.portrait {
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.intro {
+  bottom: 15vh;
+  left: max(4vw, 18px);
+  max-width: 25rem;
+  text-shadow:
+    0 1px 16px #2a0c1ecc,
+    0 0 40px #2a0c1e80;
+  text-wrap: pretty;
+
+  @variant phone {
+    right: 112px;
+    bottom: 16px;
+    font-size: 15px;
+    line-height: 1.4;
+
+    &::before {
+      content: "";
+      position: absolute;
+      inset: -70px -140px -20px -20px;
+      z-index: -1;
+      background: linear-gradient(#0000, #1a0c1ed9 60%);
+    }
+  }
+}
+
+.intro-lead {
+  margin-bottom: 10px;
+  font-size: clamp(21px, 1.95vw, 32px);
+  font-weight: 600;
+  letter-spacing: -0.028em;
+  line-height: 1.16;
+}
+
+.story {
+  top: 46%;
+  left: max(6vw, 18px);
+  width: min(47vw, 680px);
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: -16vh -9vw -16vh -12vw;
+    z-index: -1;
+    background: radial-gradient(closest-side, #2a0c2cb8, #2a0c2c80 55%, #0000);
+  }
+
+  h2 {
+    font-size: clamp(30px, 3.9vw, 64px);
+    line-height: 1.08;
+  }
+
+  p {
+    max-width: 33rem;
+    margin-top: 22px;
+    text-shadow: 0 1px 18px #0008;
+  }
+
+  @variant phone {
+    top: 13%;
+    right: 18px;
+    width: auto;
+
+    p {
+      margin-top: 12px;
+      font-size: 16px;
+    }
+  }
+}

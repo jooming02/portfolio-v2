@@ -1,0 +1,47 @@
+html {
+  background: var(--color-dusk);
+}
+
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+
+body {
+  overflow-x: clip;
+  color: var(--color-cream);
+  font: 17px/1.55 var(--font-sans);
+}
+
+a,
+button {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: #ffb06655;
+}
+
+button {
+  cursor: pointer;
+}
+
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--color-cream);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+
+h1,
+h2,
+h3 {
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 1.04;
+  text-wrap: balance;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    transition: none !important;
+  }
+}

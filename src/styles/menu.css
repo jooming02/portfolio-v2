@@ -1,0 +1,84 @@
+/* Full-screen menu for phones: one sky from sunset to sunrise, a band for each section. */
+.menu {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100vh;
+  height: 100dvh;
+  max-height: none;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: #0d1638;
+  color: var(--color-cream);
+  clip-path: inset(0);
+  transition:
+    clip-path 0.42s cubic-bezier(0.3, 0.8, 0.3, 1),
+    overlay 0.42s allow-discrete,
+    display 0.42s allow-discrete;
+
+  &:not([open]) {
+    clip-path: inset(0 0 100% 0);
+  }
+
+  @starting-style {
+    &[open] {
+      clip-path: inset(0 0 100% 0);
+    }
+  }
+
+  ul {
+    display: grid;
+    grid-template-rows: 1.35fr;
+    grid-auto-rows: 1fr;
+    min-height: 100%;
+  }
+
+  li {
+    display: grid;
+    min-height: 76px;
+  }
+
+  a {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 18px;
+    background: linear-gradient(var(--sky));
+    font-size: clamp(28px, 8.6vw, 40px);
+    font-weight: 600;
+    letter-spacing: -0.035em;
+    line-height: 1.05;
+
+    &:focus-visible {
+      outline-offset: -6px;
+    }
+
+    &:active {
+      filter: brightness(1.15);
+    }
+
+    /* a small sun beside the section you are in */
+    &[aria-current]::before {
+      content: "";
+      flex: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #fffaf0;
+      box-shadow: 0 0 20px 6px #ffd48f99;
+    }
+  }
+
+  li:first-child a {
+    align-items: end;
+    padding: 76px 18px 24px;
+  }
+
+  time {
+    margin-left: auto;
+    font-size: 18px;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0;
+  }
+}

@@ -1,0 +1,88 @@
+/* Without JavaScript there is no film, so the page becomes a plain, readable list. */
+@media (scripting: none) {
+  .film,
+  .stage {
+    height: auto;
+  }
+
+  .stage {
+    position: static;
+    display: grid;
+    gap: 48px;
+    padding: 32px max(6vw, 18px) 64px;
+    overflow: visible;
+    background: var(--color-plum);
+  }
+
+  .stage > canvas,
+  .stage > svg,
+  .title-reflections,
+  .device-link,
+  .clock,
+  .pill,
+  .star-light {
+    display: none;
+  }
+
+  .stage > *,
+  .title span,
+  .project,
+  .star,
+  .lantern,
+  .lantern-label,
+  .lanterns-title,
+  .suns {
+    position: static;
+    width: auto;
+    height: auto;
+    opacity: 1;
+    transform: none;
+    visibility: visible !important;
+  }
+
+  .stage > * {
+    pointer-events: auto;
+  }
+
+  .site-nav {
+    padding: 0;
+  }
+
+  .film {
+    overflow: clip;
+  }
+
+  .title {
+    font-size: 13vw;
+
+    span + span {
+      margin-left: 0.22em;
+    }
+  }
+
+  .contact {
+    color: var(--color-cream);
+  }
+
+  .resume,
+  .sun-disc {
+    color: var(--color-plum);
+  }
+
+  .layer {
+    display: grid;
+    gap: 32px;
+  }
+
+  .layer ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 12px;
+  }
+
+  .lantern img {
+    width: 32px;
+    height: 32px;
+  }
+}

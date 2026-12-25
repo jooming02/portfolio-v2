@@ -24,12 +24,14 @@ export interface TitleElements {
 export const createTitle = (el: TitleElements, fontFamily: string) => {
   let fontSize = 0;
   let gap = 0;
+  /** Where each part starts on phones, where the whole name sits on one line above him. */
+  let phoneX: [number, number] = [0, 0];
   let restingY = 0;
 
   const measure = () => {
     const context = document.createElement("canvas").getContext("2d")!;
     context.font = `600 100px ${fontFamily}`;
-    return LINES.map(
+    return [...LINES, " "].map(
       (text) => context.measureText(text).width / 100 + LETTER_SPACING * text.length,
     );
   };
@@ -44,18 +46,23 @@ export const createTitle = (el: TitleElements, fontFamily: string) => {
 
     resize({ width, height, phone, ...view }: Viewport) {
       const portrait = portraitSize({ width, height, phone, ...view });
-      const [first, second] = measure();
+      const [first, second, space] = measure();
+      const whole = first + space + second;
       const head = width * 0.572;
       const margin = Math.max(width * 0.035, 18);
       gap = portrait.width * HEAD_HALF + width * 0.008;
       fontSize = phone
-        ? Math.min((width - margin * 2) / first, height * 0.17)
+        ? Math.min((width - margin * 2) / whole, height * 0.15)
         : Math.min(
             (head - gap - margin) / first,
             (width - head - gap - margin) / second,
             height * 0.24,
           );
-      restingY = phone ? height * 0.115 : height * 0.985 - portrait.height * 0.955;
+      if (phone) {
+        const start = (width - whole * fontSize) / 2;
+        phoneX = [start, start + (first + space) * fontSize];
+      }
+      restingY = phone ? height * 0.27 - fontSize * 0.5 : height * 0.985 - portrait.height * 0.955;
       el.stage.style.setProperty("--title-size", `${fontSize}px`);
     },
 
@@ -70,8 +77,8 @@ export const createTitle = (el: TitleElements, fontFamily: string) => {
         const beside = view.width * 0.572 + (i ? gap : -gap) - pointer.x * view.width * 0.018;
         return {
           text,
-          x: (view.phone ? 18 : beside) + sway,
-          y: restingY + (view.phone && i ? fontSize * 0.92 : 0) + drop + rise,
+          x: (view.phone ? phoneX[i] : beside) + sway,
+          y: restingY + drop + rise,
           alignRight: !view.phone && i === 0,
         };
       });

@@ -26,16 +26,16 @@ npm run dev        # http://localhost:3000
 
 ## Change the content
 
-| To change                                 | Edit                                             |
-| ----------------------------------------- | ------------------------------------------------ |
-| Jobs, descriptions and photos             | `src/content/career.ts` and `src/assets/career/` |
-| Projects                                  | `src/content/projects.ts`                        |
-| Skills                                    | `src/content/skills.ts`                          |
-| Job title, links, "last updated", Google  | `src/config/site.ts`                             |
-| Opening and story text                    | `src/components/opening.tsx`                     |
-| Resume                                    | Replace `public/Lau-Joo-Ming-Resume.pdf`         |
-| The photo                                 | `public/scene/portrait.webp` and its depth map   |
-| The picture shown when the link is shared | `src/app/opengraph-image.jpg`                    |
+| To change                                 | Edit                                                      |
+| ----------------------------------------- | --------------------------------------------------------- |
+| Jobs, descriptions and photos             | `src/content/career.ts` and `src/assets/career/`          |
+| Projects                                  | `src/content/projects.ts`                                 |
+| Skills                                    | `src/content/skills.ts`                                   |
+| Job title, links, "last updated", Google  | `src/config/site.ts`                                      |
+| Opening and story text                    | `src/components/opening.tsx`                              |
+| Resume                                    | Replace `public/Lau-Joo-Ming-Resume.pdf`                  |
+| The photo                                 | `portrait.webp`, `-depth` and `-shape` in `public/scene/` |
+| The picture shown when the link is shared | `src/app/opengraph-image.jpg`                             |
 
 ## How it is put together
 

@@ -394,10 +394,14 @@ export const createFilm = (root: HTMLElement): FilmHandle => {
   root.dataset.ready = "true";
   request = requestAnimationFrame(render);
 
-  Promise.all([loadImage("/scene/portrait.webp"), loadImage("/scene/portrait-depth.webp")])
-    .then(([photo, depth]) => {
+  Promise.all(
+    ["portrait", "portrait-depth", "portrait-shape"].map((name) =>
+      loadImage(`/scene/${name}.webp`),
+    ),
+  )
+    .then(([photo, depth, shape]) => {
       if (signal.aborted) return;
-      portrait = createPortrait(part<HTMLCanvasElement>("portrait"), photo, depth);
+      portrait = createPortrait(part<HTMLCanvasElement>("portrait"), photo, depth, shape);
       portrait.resize(view);
       rays = createRays(raysCanvas, photo);
       rays?.resize(view, light);

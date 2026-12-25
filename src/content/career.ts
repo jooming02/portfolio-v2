@@ -5,7 +5,6 @@ import apuConcert from "@/assets/career/apu-2.webp";
 import bankTeam from "@/assets/career/bank-1.webp";
 import bankOrientation from "@/assets/career/bank-2.webp";
 import sunwayTeam from "@/assets/career/sunway-1.webp";
-import sunwayCertificate from "@/assets/career/sunway-2.webp";
 import tencentTeam from "@/assets/career/tencent-1.webp";
 import tencentMascot from "@/assets/career/tencent-2.webp";
 
@@ -70,11 +69,6 @@ export const career: CareerStop[] = [
     tools: "Figma, Svelte, SvelteKit, Bootstrap",
     photos: [
       { image: sunwayTeam, alt: "The Sunway team sitting together in the office", ratio: 1.333 },
-      {
-        image: sunwayCertificate,
-        alt: "Sunway internship certificate for Lau Joo Ming, October to December 2023",
-        ratio: 0.713,
-      },
     ],
     star: { x: 0.265, y: 0.435 },
   },

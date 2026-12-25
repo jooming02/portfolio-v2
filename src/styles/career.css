@@ -101,9 +101,6 @@
 
 /* ---- one stop, opened: its own sky over the same sea, with the photos floating in front */
 .career-view {
-  --pointer-x: 0;
-  --pointer-y: 0;
-
   position: fixed;
   inset: 0;
   width: 100%;
@@ -147,9 +144,8 @@
   inset: 0;
   z-index: 1;
 
-  &[hidden] {
-    display: none;
-  }
+  /* career-stage.ts shows one panel, or two while travelling. */
+  visibility: hidden;
 
   @variant phone {
     bottom: 76px;
@@ -165,7 +161,6 @@
   bottom: 22vh; /* the horizon in career-sky.ts */
   left: max(5vw, 18px);
   width: 43vw;
-  container-type: size;
   perspective: 1300px;
 
   @variant phone {
@@ -175,25 +170,17 @@
     width: auto;
     padding: 6px 18px 30px;
     overflow-x: auto;
-    container-type: normal;
     scroll-snap-type: x proximity;
     scrollbar-width: none;
   }
 }
 
-/* The large photo sits at the top left. The small one floats closer, at the bottom right.
-   Clicking either swaps them. */
+/* Sizes and places come from career-stage.ts. Clicking a photo swaps it with the other one. */
 .career-photo {
-  --move: 0.8s cubic-bezier(0.2, 0.9, 0.25, 1);
-
   position: absolute;
-  aspect-ratio: var(--ratio);
-  transition:
-    left var(--move),
-    top var(--move),
-    bottom var(--move),
-    width var(--move),
-    transform var(--move);
+  top: 0;
+  left: 0;
+  will-change: transform, opacity;
 
   img {
     width: 100%;
@@ -203,14 +190,6 @@
     box-shadow:
       0 0 0 1px #ffffff40,
       0 0 90px 6px color-mix(in srgb, var(--glow) 42%, #0000),
-      0 30px 70px #0009;
-    transition: box-shadow 0.3s ease-out;
-  }
-
-  &:hover img {
-    box-shadow:
-      0 0 0 2px #fff,
-      0 0 120px 18px color-mix(in srgb, var(--glow) 60%, #0000),
       0 30px 70px #0009;
   }
 
@@ -224,28 +203,15 @@
   }
 
   @variant wide {
-    &[data-size="large"] {
-      top: 0;
-      left: 0;
-      z-index: 1;
-      width: min(88cqw, 66cqh * var(--ratio));
-      transform: translate3d(calc(var(--pointer-x) * -26px), calc(var(--pointer-y) * -18px), 0)
-        rotateY(calc(9deg + var(--pointer-x) * 9deg)) rotateX(calc(var(--pointer-y) * -6deg));
+    &[data-size="small"] img {
+      -webkit-box-reflect: below 10px linear-gradient(#0000 55%, #0007);
     }
 
-    &[data-size="small"] {
-      --width: min(56cqw, 46cqh * var(--ratio));
-
-      top: calc(100% - 6px - var(--width) / var(--ratio));
-      left: calc(100% - var(--width));
-      z-index: 2;
-      width: var(--width);
-      transform: translate3d(calc(var(--pointer-x) * -64px), calc(var(--pointer-y) * -34px), 70px)
-        rotateY(calc(-7deg + var(--pointer-x) * 12deg)) rotateX(calc(var(--pointer-y) * -8deg));
-
-      img {
-        -webkit-box-reflect: below 10px linear-gradient(#0000 55%, #0007);
-      }
+    button&:hover img {
+      box-shadow:
+        0 0 0 3px #fff,
+        0 0 90px 6px color-mix(in srgb, var(--glow) 60%, #0000),
+        0 30px 70px #0009;
     }
   }
 
@@ -253,7 +219,13 @@
     position: static;
     flex: none;
     height: min(54vw, 34vh);
+    aspect-ratio: var(--ratio);
     scroll-snap-align: center;
+
+    &:only-child {
+      width: 100%;
+      height: auto;
+    }
 
     img {
       box-shadow:
@@ -279,6 +251,7 @@
   mask: linear-gradient(#0000 52px, #000 92px calc(100% - 34px), #0000);
   scrollbar-color: #fff3e066 #0000;
   scrollbar-width: thin;
+  will-change: transform, opacity;
 
   h3 {
     font-size: clamp(46px, 6.5vw, 112px);
@@ -404,12 +377,6 @@
       scale: 1.6;
     }
 
-    &[aria-current]::before {
-      background: #fffaf0;
-      box-shadow: 0 0 26px 10px color-mix(in srgb, var(--glow) 75%, #0000);
-      scale: 1.15;
-    }
-
     &:focus-visible {
       border-radius: 12px;
       outline-offset: -5px;
@@ -428,4 +395,21 @@
       white-space: nowrap;
     }
   }
+}
+
+/* The bright star that glides along the line to the stop you are heading for. */
+.career-traveller {
+  position: absolute;
+  top: 14px;
+  left: -10px;
+  z-index: 1;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #fffaf0;
+  box-shadow:
+    0 0 14px 4px #fff3d6b3,
+    0 0 34px 14px #ffd48f73;
+  pointer-events: none;
+  will-change: transform;
 }

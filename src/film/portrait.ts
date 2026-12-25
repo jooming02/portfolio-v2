@@ -52,6 +52,7 @@ export const createPortrait = (
   canvas: HTMLCanvasElement,
   photo: HTMLImageElement,
   depth: HTMLImageElement,
+  shape: HTMLImageElement,
 ) => {
   const gl = getWebGL(canvas);
   const shader = gl && new Shader(gl, PORTRAIT_SHADER);
@@ -62,12 +63,13 @@ export const createPortrait = (
   if (gl && shader) {
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
-    [photo, depth].forEach((image, unit) => {
+    [photo, depth, shape].forEach((image, unit) => {
       textures.push(createTexture(gl, unit));
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
     });
     shader.setTexture("I", 0);
     shader.setTexture("D", 1);
+    shader.setTexture("P", 2);
   }
 
   return {

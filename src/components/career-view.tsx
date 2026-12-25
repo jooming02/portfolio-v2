@@ -1,6 +1,5 @@
 "use client";
 
-import { animate, stagger } from "motion";
 import Image from "next/image";
 import {
   useCallback,
@@ -13,13 +12,19 @@ import {
 } from "react";
 
 import { career, type CareerStop } from "@/content/career";
-import { createCareerSky, stopSkies, type CareerSky } from "@/film/career-sky";
+import { createCareerSky, stopSkies, type CareerSky, type CareerSkyStop } from "@/film/career-sky";
+import { createCareerStage, type CareerStage } from "@/film/career-stage";
 import { getFilm } from "@/film/current-film";
 import { PHONE_BREAKPOINT } from "@/film/types";
 import { CloseIcon } from "./icons";
 
 const isPhone = () => window.innerWidth <= PHONE_BREAKPOINT;
 const isCalm = () => getFilm()?.isCalm() ?? false;
+const skyFor = (index: number): CareerSkyStop => ({
+  id: career[index].id,
+  index,
+  words: career[index].photos.length ? "right" : "left",
+});
 
 /** The stars, and the full-screen view that opens from them. */
 export function CareerView() {
@@ -29,13 +34,15 @@ export function CareerView() {
   const starButtons = useRef<(HTMLButtonElement | null)[]>([]);
   const stopButtons = useRef<(HTMLButtonElement | null)[]>([]);
   const panels = useRef<(HTMLElement | null)[]>([]);
+  const traveller = useRef<HTMLSpanElement>(null);
   const sky = useRef<CareerSky | null>(null);
+  const stage = useRef<CareerStage | null>(null);
   const closing = useRef(false);
+  /** The stop the view was opened on. */
+  const firstStop = useRef(0);
 
   const [index, setIndex] = useState(0);
   const [isOpen, setIsOpen] = useState(false);
-  /** 1 when travelling forward, -1 when going back. */
-  const [direction, setDirection] = useState(1);
 
   /** The view opens out of the star it belongs to, and closes back into it. */
   const starCenter = useCallback((i: number) => {
@@ -44,15 +51,16 @@ export function CareerView() {
   }, []);
 
   const open = (i: number) => {
+    firstStop.current = i;
     setIndex(i);
-    setDirection(1);
     setIsOpen(true);
   };
 
   const travel = (i: number) => {
     if (i === index || !career[i]) return;
-    setDirection(i > index ? 1 : -1);
     setIndex(i);
+    stage.current?.travel(i);
+    sky.current?.travel(skyFor(i));
     stopButtons.current[i]?.focus({ preventScroll: true });
   };
 
@@ -101,71 +109,47 @@ export function CareerView() {
     ).onfinish = () => getFilm()?.setCovered(element.open);
   }, [isOpen, index, starCenter]);
 
-  // The words and photos of each stop fly in from the direction of travel.
-  useLayoutEffect(() => {
-    const panel = panels.current[index];
-    if (!isOpen || !panel || isCalm()) return;
-    panel.scrollTop = 0;
-    const photos = panel.querySelectorAll(".career-photo img");
-    const words = panel.querySelectorAll("h3, .career-role, li, .career-note, .career-tools");
-    const controls = [...photos].map((photo, i) =>
-      animate(
-        photo,
-        {
-          opacity: [0, 1],
-          x: [direction * (130 + i * 110), 0],
-          y: [40 - i * 90, 0],
-          scale: [0.55, 1],
-          rotate: [direction * (i ? -7 : 5), 0],
-        },
-        { duration: 1, delay: 0.12 + i * 0.14, ease: [0.16, 0.9, 0.2, 1] },
-      ),
-    );
-    controls.push(
-      animate(
-        words,
-        { opacity: [0, 1], x: [direction * 40, 0] },
-        { duration: 0.76, delay: stagger(0.07, { startDelay: 0.18 }), ease: [0.16, 0.9, 0.2, 1] },
-      ),
-    );
-    return () => controls.forEach((control) => control.complete());
-  }, [isOpen, index, direction]);
-
-  // The moving sky runs only while the view is open.
-  const shown = useRef(index);
-  useEffect(() => {
-    shown.current = index;
-    if (isOpen) sky.current?.fly();
-  }, [index, isOpen]);
-
+  // One loop moves everything while the view is open: the sky, the photos, the words and the
+  // light on the line below, so they always travel together.
   useEffect(() => {
     if (!isOpen) return;
     const element = dialog.current!;
-    const scene = (sky.current ??= createCareerSky(aurora.current!, starfield.current!));
-    const resize = () =>
-      scene.resize({ width: window.innerWidth, height: window.innerHeight, phone: isPhone() });
+    const start = firstStop.current;
+    const currentSky = (sky.current ??= createCareerSky(aurora.current!, starfield.current!));
+    const currentStage = (stage.current ??= createCareerStage(
+      panels.current.filter((panel) => panel !== null),
+    ));
+    const row = traveller.current!.parentElement!;
+    let rowWidth = 0;
+    const resize = () => {
+      const view = { width: window.innerWidth, height: window.innerHeight, phone: isPhone() };
+      currentSky.resize(view);
+      currentStage.resize(view);
+      rowWidth = row.clientWidth;
+    };
     resize();
-    scene.start();
-    scene.fly();
+    currentSky.open(skyFor(start));
+    currentStage.open(start);
     window.addEventListener("resize", resize);
+    // Get every photo ready now, so none has to be unpacked in the middle of a flight.
+    element.querySelectorAll("img").forEach((image) => {
+      image.loading = "eager";
+      image.decode().catch(() => undefined);
+    });
 
     let request = 0;
+    let last = 0;
     const draw = (now: number) => {
       request = requestAnimationFrame(draw);
-      const i = shown.current;
-      const phone = isPhone();
-      const pointer = phone
-        ? { x: isCalm() ? 0 : Math.sin(now / 3300) * 0.2, y: 0 }
+      const elapsed = last ? now - last : 0;
+      last = now;
+      const calm = isCalm();
+      const pointer = isPhone()
+        ? { x: calm ? 0 : Math.sin(now / 3300) * 0.2, y: 0 }
         : (getFilm()?.pointer() ?? { x: 0, y: 0 });
-      element.style.setProperty("--pointer-x", pointer.x.toFixed(4));
-      element.style.setProperty("--pointer-y", pointer.y.toFixed(4));
-      scene.draw(now, {
-        stop: career[i].id,
-        index: i,
-        words: phone ? "below" : career[i].photos.length ? "right" : "left",
-        pointer,
-        calm: isCalm(),
-      });
+      const place = currentSky.draw(elapsed, pointer, calm);
+      currentStage.draw(Math.min(elapsed, 60) / 1000, pointer, calm);
+      traveller.current!.style.transform = `translate3d(${((place + 0.5) / career.length) * rowWidth}px, 0, 0)`;
     };
     request = requestAnimationFrame(draw);
     return () => {
@@ -178,6 +162,7 @@ export function CareerView() {
     () => () => {
       sky.current?.dispose();
       sky.current = null;
+      stage.current = null;
     },
     [],
   );
@@ -214,7 +199,6 @@ export function CareerView() {
         ref={dialog}
         className="career-view"
         aria-labelledby={`career-${career[index].id}`}
-        style={{ "--glow": stopSkies[career[index].id].lights[0] } as CSSProperties}
         onKeyDown={onKeyDown}
         onCancel={(event) => {
           if (!event.cancelable) return;
@@ -240,6 +224,7 @@ export function CareerView() {
             key={stop.id}
             stop={stop}
             active={i === index}
+            onSwap={() => stage.current?.swapPhotos(i)}
             register={(element) => {
               panels.current[i] = element;
             }}
@@ -247,6 +232,7 @@ export function CareerView() {
         ))}
 
         <nav className="career-stops" aria-label="Career stops">
+          <span ref={traveller} className="career-traveller" aria-hidden="true" />
           {career.map((stop, i) => (
             <button
               key={stop.id}
@@ -269,46 +255,61 @@ export function CareerView() {
 function CareerPanel({
   stop,
   active,
+  onSwap,
   register,
 }: {
   stop: CareerStop;
   active: boolean;
+  onSwap: () => void;
   register: (element: HTMLElement | null) => void;
 }) {
-  /** Which photo is the large one in front. */
-  const [front, setFront] = useState(0);
   const [first, ...others] = stop.details;
+  const pictures = stop.photos.map((photo) => (
+    <Image
+      key={photo.alt}
+      src={photo.image}
+      alt={photo.alt}
+      sizes="(max-width: 760px) 90vw, 42vw"
+      draggable={false}
+    />
+  ));
+  const frame = (i: number) => ({
+    className: "career-photo",
+    "data-ratio": stop.photos[i].ratio,
+    "data-size": i ? "small" : "large",
+    style: { "--ratio": stop.photos[i].ratio } as CSSProperties,
+  });
 
   return (
     <article
       ref={register}
-      hidden={!active}
+      inert={!active}
       className={`career-panel ${stop.photos.length ? "" : "career-panel-plain"}`}
+      style={{ "--glow": stopSkies[stop.id].lights[0] } as CSSProperties}
     >
-      {stop.photos.length > 0 && (
+      {pictures.length > 0 && (
         <div className="career-photos">
-          {stop.photos.map((photo, i) => (
-            <button
-              key={photo.alt}
-              type="button"
-              className="career-photo"
-              data-size={i === front ? "large" : "small"}
-              style={{ "--ratio": photo.ratio } as CSSProperties}
-              onClick={(event) => {
-                if (isPhone()) {
+          {pictures.length === 1 ? (
+            <div {...frame(0)}>{pictures[0]}</div>
+          ) : (
+            pictures.map((picture, i) => (
+              <button
+                key={picture.key}
+                type="button"
+                {...frame(i)}
+                onClick={(event) => {
+                  if (!isPhone()) return onSwap();
                   event.currentTarget.scrollIntoView({
                     behavior: isCalm() ? "instant" : "smooth",
                     inline: "center",
                     block: "nearest",
                   });
-                } else {
-                  setFront((front + 1) % stop.photos.length);
-                }
-              }}
-            >
-              <Image src={photo.image} alt={photo.alt} sizes="(max-width: 760px) 80vw, 40vw" />
-            </button>
-          ))}
+                }}
+              >
+                {picture}
+              </button>
+            ))
+          )}
         </div>
       )}
       <div className="career-words">

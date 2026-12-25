@@ -51,7 +51,7 @@ export function Intro() {
         {site.role} at {site.company}
       </p>
       <p>I build software end to end, from React interfaces to .NET services.</p>
-      <p className="mt-3 text-[15px]">
+      <p className="mt-3 text-[15px] phone:pr-8">
         <span className="hidden [@media(hover:hover)]:inline">
           Move your pointer to steer the sun, then scroll.
         </span>

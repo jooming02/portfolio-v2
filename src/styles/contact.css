@@ -94,20 +94,10 @@
 }
 
 .sun {
-  font-size: 16px;
-  line-height: 1.3;
-
-  @variant phone {
-    font-size: 15px;
-  }
-}
-
-.sun-disc {
   display: grid;
   place-items: center;
   width: 64px;
   height: 64px;
-  margin-bottom: 12px;
   border-radius: 50%;
   background: radial-gradient(circle, #fffefa 45%, #fff0cb 72%, #ffd896);
   box-shadow:
@@ -117,29 +107,28 @@
     box-shadow 0.25s ease-out,
     transform 0.35s cubic-bezier(0.2, 1.3, 0.4, 1);
 
-  .sun:hover & {
+  &:hover {
     transform: translateY(-10px);
   }
 
-  @variant phone {
-    width: 52px;
-    height: 52px;
-    margin-bottom: 7px;
+  &:focus-visible {
+    border-radius: 50%;
+  }
 
-    svg {
-      scale: 0.86;
-    }
+  @variant phone {
+    width: 56px;
+    height: 56px;
   }
 }
 
 .resume:hover,
-.sun:hover .sun-disc {
+.sun:hover {
   box-shadow:
     0 0 0 1px #fffaf0,
     0 0 54px 18px #ffedbfd9;
 }
 
 .resume:active,
-.sun:active .sun-disc {
+.sun:active {
   transform: scale(0.95);
 }

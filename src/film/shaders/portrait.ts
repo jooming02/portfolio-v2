@@ -1,23 +1,23 @@
 /**
- * Relights the photo: a depth map gives it parallax and lets the sun catch its edges.
+ * Relights the photo: the depth map D lets the sun catch its edges. P is a much smoother version
+ * that moves near parts more than far ones. It has to be smooth: a sudden step in depth, such as
+ * between his cheek and his ear, would tear the photo there and show the ear twice.
  */
 export const PORTRAIT_SHADER = /* glsl */ `
 precision highp float;
 varying vec2 v;
-uniform sampler2D I,D;
+uniform sampler2D I,D,P;
 uniform vec2 m,s;
 uniform vec3 am,sc;
 uniform float lamp,on;
 void main() {
   vec2 u=v;
-  float d=texture2D(D,u).r;
-  u+=m*(d-.62)*.03;
+  u+=m*(texture2D(P,u).r-.62)*.03;
   vec4 c=texture2D(I,u);
   if(c.a<.01) {
     gl_FragColor=vec4(0);
     return;
   }
-  d=texture2D(D,u).r;
   float e=.012;
   vec2 gr=vec2(texture2D(D,u+vec2(e,0.)).r-texture2D(D,u-vec2(e,0.)).r,texture2D(D,u+vec2(0.,e)).r-texture2D(D,u-vec2(0.,e)).r);
   vec2 dir=normalize(s+1e-4);
